@@ -6,7 +6,8 @@ import {
   TrendingUp, Globe, Building2, Code2, Database, BarChart3,
   Bell, ArrowRight, CheckCircle2,
   Shield, Zap, Target, MessageSquare,
-  BellRing, ChevronLeft, ChevronRight, BadgeCheck, LineChart
+  BellRing, ChevronLeft, ChevronRight, BadgeCheck, LineChart,
+  Wallet, Rocket, Lightbulb
 } from 'lucide-react'
 
 const experienceOptions = [
@@ -63,6 +64,36 @@ const featureCards = [
   { icon:BellRing,     title:'Smart Job Alerts',   description:'Get notified for jobs that match your skills & location.',         gradient:'from-emerald-500 to-teal-500' },
 ]
 
+const exploreGroups = [
+  {
+    title: 'Jobs',
+    items: [
+      { icon: Code2,      label:'IT Jobs',          caption:'Software & Tech',    gradient:'from-cyan-400 to-blue-600',     glow:'shadow-cyan-500/30',    to:'/jobs?q=IT' },
+      { icon: TrendingUp, label:'Sales Jobs',       caption:'BD & Revenue',       gradient:'from-emerald-400 to-green-600', glow:'shadow-emerald-500/30', to:'/jobs?q=Sales' },
+      { icon: Database,   label:'Data Science Jobs',caption:'ML & Analytics',     gradient:'from-indigo-500 to-blue-700',   glow:'shadow-indigo-500/30',  to:'/jobs?q=Data%20Science' },
+      { icon: Users,      label:'HR Jobs',          caption:'People & Talent',    gradient:'from-fuchsia-500 to-purple-700',glow:'shadow-fuchsia-500/30', to:'/jobs?q=HR' },
+      { icon: Wallet,     label:'Finance Jobs',     caption:'Banking & Accounts', gradient:'from-amber-400 to-orange-600',  glow:'shadow-amber-500/30',   to:'/jobs?q=Finance' },
+    ],
+  },
+  {
+    title: 'Companies',
+    items: [
+      { icon: Building2,  label:'Top Companies',     caption:'Most loved',        gradient:'from-sky-400 to-indigo-600',    glow:'shadow-sky-500/30',     to:'/companies' },
+      { icon: Globe,      label:'MNC Companies',     caption:'Global giants',     gradient:'from-blue-500 to-violet-700',   glow:'shadow-blue-500/30',    to:'/companies' },
+      { icon: Rocket,     label:'Startup Companies', caption:'Fast-growing',      gradient:'from-rose-500 to-pink-600',     glow:'shadow-rose-500/30',    to:'/companies' },
+      { icon: Star,       label:'Reviews & Ratings', caption:'Real feedback',     gradient:'from-amber-400 to-yellow-500',  glow:'shadow-amber-500/30',   to:'/companies' },
+    ],
+  },
+  {
+    title: 'Services',
+    items: [
+      { icon: BellRing,   label:'Job Alerts',        caption:'Never miss a role', gradient:'from-teal-400 to-cyan-600',     glow:'shadow-teal-500/30',    to:'/' },
+      { icon: Lightbulb,  label:'Career Advice',     caption:'Expert guidance',   gradient:'from-orange-400 to-red-600',    glow:'shadow-orange-500/30',  to:'/' },
+      { icon: BadgeCheck, label:'Skill Assessment',  caption:'Prove your skills', gradient:'from-violet-500 to-purple-700', glow:'shadow-violet-500/30',  to:'/' },
+    ],
+  },
+]
+
 function StarRating({ rating }) {
   return (
     <div className="flex items-center gap-1">
@@ -83,6 +114,57 @@ function useInView(ref, threshold = 0.1) {
     return () => obs.disconnect()
   }, [ref, threshold])
   return inView
+}
+
+function ExploreMenu() {
+  const ref = useRef(null)
+  const inView = useInView(ref)
+  let delayIndex = 0
+
+  return (
+    <section ref={ref} className="py-16 sm:py-20 border-b border-white/5 bg-brand-mist bg-mesh">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <header className="text-center mb-12">
+          <p className="text-xs font-semibold text-brand-cyan uppercase tracking-[0.2em] mb-3">Quick Access</p>
+          <h2 className="text-3xl sm:text-4xl font-black text-white mb-3">Explore NaukriVault</h2>
+          <p className="text-gray-500 text-base max-w-xl mx-auto">Everything you need — jobs, companies, and services — one tap away.</p>
+        </header>
+
+        <div className="space-y-12">
+          {exploreGroups.map(group => (
+            <div key={group.title}>
+              <h3 className="text-center text-xs font-semibold text-gray-500 uppercase tracking-[0.2em] mb-7">{group.title}</h3>
+              <div className="flex flex-wrap justify-center gap-x-6 gap-y-8 sm:gap-x-8">
+                {group.items.map(({ icon: Icon, label, caption, gradient, glow, to }) => {
+                  const d = delayIndex++ * 60
+                  return (
+                    <Link key={label} to={to}
+                          className={`group flex flex-col items-center text-center w-20 sm:w-24 ${inView ? 'opacity-0 animate-fade-up' : 'opacity-0'}`}
+                          style={{ animationDelay: `${d}ms` }}>
+                      {/* iOS squircle app icon */}
+                      <div className={`relative w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-[22px] overflow-hidden bg-gradient-to-br ${gradient} shadow-lg ${glow} transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-2xl`}>
+                        {/* top glass gloss */}
+                        <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/30 to-transparent" />
+                        {/* subtle inner white border highlight */}
+                        <div className="absolute inset-0 rounded-[22px] ring-1 ring-inset ring-white/25" />
+                        {/* glyph */}
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <Icon size={30} strokeWidth={1.75} className="text-white drop-shadow-sm" />
+                        </div>
+                      </div>
+                      {/* labels */}
+                      <p className="mt-3 text-sm font-semibold text-white leading-tight">{label}</p>
+                      <p className="mt-0.5 text-[11px] leading-tight text-gray-500">{caption}</p>
+                    </Link>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
 }
 
 function HeroSection() {
@@ -401,6 +483,7 @@ export default function HomePage() {
     <div className="min-h-screen bg-brand-mist">
       <Navbar />
       <HeroSection />
+      <ExploreMenu />
       <StatsBanner />
       <FeatureGrid />
       <TrendingCategoriesSection />

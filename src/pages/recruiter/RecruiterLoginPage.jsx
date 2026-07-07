@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { Link, useNavigate, useLocation, Navigate } from 'react-router-dom'
 import { Mail, Lock, Eye, EyeOff, LogIn, ArrowRight, ArrowLeft, Briefcase, Building2 } from 'lucide-react'
 import { useRecruiter } from '../../context/RecruiterContext'
 
@@ -15,7 +15,7 @@ export default function RecruiterLoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  if (isRecruiterLoggedIn) { navigate(dest, { replace: true }); return null }
+  if (isRecruiterLoggedIn) return <Navigate to={dest} replace />
 
   const handleSubmit = async (e) => {
     e.preventDefault()

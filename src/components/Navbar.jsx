@@ -1,10 +1,8 @@
 import { useState, useRef, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import {
-  Search, ChevronDown, Bell, Menu, X, ArrowRight,
-  User, BookmarkCheck, FileText, LogOut, Briefcase, Building2, Sparkles,
-  Code2, TrendingUp, Database, Users, Wallet, Globe2, Rocket, Star,
-  GraduationCap, Lightbulb,
+  Search, ChevronDown, Bell, Menu, X, MapPin,
+  User, BookmarkCheck, FileText, LogOut, Briefcase,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import ThemeToggle from './ThemeToggle'
@@ -14,13 +12,19 @@ export default function Navbar() {
   const navigate = useNavigate()
   const location = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [activeDropdown, setActiveDropdown] = useState(null)
   const [profileOpen, setProfileOpen] = useState(false)
-  const [searchVal, setSearchVal] = useState('')
+  const [skills, setSkills] = useState('')
+  const [searchLoc, setSearchLoc] = useState('')
   const [scrolled, setScrolled] = useState(false)
+  const [pastHero, setPastHero] = useState(false)
   const profileRef = useRef(null)
   const searchRef = useRef(null)
-  const timeoutRef = useRef(null)
+
+  // On the homepage the big hero search sits right below the nav, so the
+  // compact nav search only reveals once you've scrolled past it. Everywhere
+  // else there's no hero, so it stays visible.
+  const isHome = location.pathname === '/'
+  const searchVisible = !isHome || pastHero
 
   useEffect(() => {
     function handleClick(e) {
@@ -33,7 +37,12 @@ export default function Navbar() {
   useEffect(() => { setMobileOpen(false) }, [location.pathname])
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10)
+    const onScroll = () => {
+      const y = window.scrollY
+      setScrolled(y > 10)
+      setPastHero(y > window.innerHeight * 0.5)
+    }
+    onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
@@ -50,38 +59,13 @@ export default function Navbar() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const navItems = [
-    { label: 'Jobs', icon: Briefcase, base: '/jobs', children: [
-      { name: 'IT Jobs', desc: 'Software & engineering', to: '/jobs?q=react', icon: Code2 },
-      { name: 'Sales Jobs', desc: 'Business development', to: '/jobs?q=sales', icon: TrendingUp },
-      { name: 'Data Science Jobs', desc: 'AI, ML & analytics', to: '/jobs?q=data+science', icon: Database },
-      { name: 'HR Jobs', desc: 'People & culture', to: '/jobs?q=hr', icon: Users },
-      { name: 'Finance Jobs', desc: 'Banking & accounts', to: '/jobs?q=finance', icon: Wallet },
-    ]},
-    { label: 'Companies', icon: Building2, base: '/companies', children: [
-      { name: 'Top Companies', desc: 'Most sought-after', to: '/companies', icon: Star },
-      { name: 'MNC Companies', desc: 'Global enterprises', to: '/companies', icon: Globe2 },
-      { name: 'Startup Companies', desc: 'Fast-growing teams', to: '/companies', icon: Rocket },
-      { name: 'Reviews & Ratings', desc: 'Real employee voices', to: '/companies', icon: Building2 },
-    ]},
-    { label: 'Services', icon: Sparkles, base: null, children: [
-      { name: 'Job Alerts', desc: 'Never miss a match', to: '/profile', icon: Bell },
-      { name: 'Career Advice', desc: 'Expert guidance', to: '/', icon: Lightbulb },
-      { name: 'Skill Assessment', desc: 'Test & certify skills', to: '/', icon: GraduationCap },
-    ]},
-  ]
-
   const handleSearch = (e) => {
-    e.preventDefault()
-    if (searchVal.trim()) navigate(`/jobs?q=${encodeURIComponent(searchVal.trim())}`)
-  }
-
-  const handleDropdownEnter = (label) => {
-    clearTimeout(timeoutRef.current)
-    setActiveDropdown(label)
-  }
-  const handleDropdownLeave = () => {
-    timeoutRef.current = setTimeout(() => setActiveDropdown(null), 150)
+    e?.preventDefault()
+    const params = new URLSearchParams()
+    if (skills.trim()) params.set('q', skills.trim())
+    if (searchLoc.trim()) params.set('loc', searchLoc.trim())
+    navigate(`/jobs?${params.toString()}`)
+    setMobileOpen(false)
   }
 
   const handleLogout = async () => {
@@ -89,9 +73,6 @@ export default function Navbar() {
     setProfileOpen(false)
     navigate('/')
   }
-
-  const isItemActive = (item) =>
-    (item.base && location.pathname.startsWith(item.base)) || activeDropdown === item.label
 
   return (
     <nav className={`sticky top-0 z-50 transition-all duration-300 ${scrolled
@@ -121,63 +102,25 @@ export default function Navbar() {
               </div>
             </Link>
 
-            {/* Desktop nav with dropdowns */}
-            <div className="hidden md:flex items-center gap-1">
-              {navItems.map(item => {
-                const active = isItemActive(item)
-                const Icon = item.icon
-                return (
-                  <div key={item.label} className="relative"
-                       onMouseEnter={() => handleDropdownEnter(item.label)}
-                       onMouseLeave={handleDropdownLeave}>
-                    <button className={`relative flex items-center gap-1.5 px-4 py-2 text-base rounded-lg transition-all duration-200 ${
-                      active ? 'text-brand-cyan' : 'text-gray-400 hover:text-brand-cyan hover:bg-white/5'}`}>
-                      <Icon size={15} className="opacity-70" />
-                      {item.label}
-                      <ChevronDown size={14} className={`opacity-50 transition-transform duration-200 ${activeDropdown === item.label ? 'rotate-180' : ''}`} />
-                      {/* animated underline */}
-                      <span className={`absolute -bottom-px left-1/2 -translate-x-1/2 h-0.5 rounded-full bg-gradient-to-r from-brand-cyan to-brand-teal transition-all duration-300 ${
-                        active ? 'w-2/3 opacity-100' : 'w-0 opacity-0'}`} />
-                    </button>
-
-                    {activeDropdown === item.label && (
-                      <div className="absolute top-full left-0 mt-2 w-72 bg-brand-card/95 backdrop-blur-xl border border-cyan-500/15 rounded-2xl shadow-2xl shadow-black/40 p-2 z-50 animate-slideDown overflow-hidden"
-                           onMouseEnter={() => handleDropdownEnter(item.label)}
-                           onMouseLeave={handleDropdownLeave}>
-                        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-cyan/50 to-transparent" />
-                        {item.children.map(child => {
-                          const CIcon = child.icon
-                          return (
-                            <Link key={child.name} to={child.to}
-                              className="group/item flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-brand-cyan/10 transition-colors">
-                              <span className="flex-shrink-0 w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 group-hover/item:text-brand-cyan group-hover/item:border-brand-cyan/30 group-hover/item:bg-brand-cyan/10 transition-all">
-                                <CIcon size={16} />
-                              </span>
-                              <span className="min-w-0">
-                                <span className="block text-sm font-medium text-gray-200 group-hover/item:text-brand-cyan transition-colors">{child.name}</span>
-                                <span className="block text-xs text-gray-500 truncate">{child.desc}</span>
-                              </span>
-                              <ArrowRight size={14} className="ml-auto text-gray-600 opacity-0 -translate-x-1 group-hover/item:opacity-100 group-hover/item:translate-x-0 group-hover/item:text-brand-cyan transition-all" />
-                            </Link>
-                          )
-                        })}
-                      </div>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
           </div>
 
           <div className="flex items-center gap-3">
-            {/* Search */}
-            <form onSubmit={handleSearch} className="hidden lg:flex items-center bg-white/5 border border-white/10 rounded-xl px-3 py-2 gap-2 w-64 focus-within:border-brand-cyan/40 focus-within:bg-white/10 focus-within:shadow-lg focus-within:shadow-brand-cyan/10 transition-all">
-              <Search size={15} className="text-gray-500" />
-              <input ref={searchRef} type="text" value={searchVal} onChange={e => setSearchVal(e.target.value)}
-                     className="flex-1 bg-transparent text-sm text-gray-300 outline-none placeholder-gray-500"
-                     placeholder="Search jobs, skills..." />
-              <button type="submit" aria-label="Search"
-                      className="flex items-center justify-center w-7 h-7 rounded-lg bg-brand-cyan/10 text-brand-cyan hover:bg-brand-cyan hover:text-brand-navy transition-colors">
+            {/* Compact hero-style search — skills + location + button */}
+            <form onSubmit={handleSearch}
+                  className={`hidden lg:flex items-center bg-white/5 border border-white/10 rounded-xl pl-3 pr-1.5 py-1.5 gap-1 w-80 xl:w-[26rem] focus-within:border-brand-cyan/40 focus-within:bg-white/10 focus-within:shadow-lg focus-within:shadow-brand-cyan/10 transition-all duration-300 ${searchVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2 pointer-events-none'}`}>
+              <Search size={15} className="text-gray-500 shrink-0" />
+              <input ref={searchRef} type="text" value={skills} onChange={e => setSkills(e.target.value)}
+                     className="flex-1 min-w-0 bg-transparent text-sm text-gray-300 outline-none placeholder-gray-500"
+                     placeholder="Skills, designations, companies" />
+              <span className="w-px h-5 bg-white/10 shrink-0" />
+              <div className="flex items-center gap-1.5 flex-1 min-w-0 pl-2">
+                <MapPin size={15} className="text-gray-500 shrink-0" />
+                <input type="text" value={searchLoc} onChange={e => setSearchLoc(e.target.value)}
+                       className="flex-1 min-w-0 bg-transparent text-sm text-gray-300 outline-none placeholder-gray-500"
+                       placeholder="Location" />
+              </div>
+              <button type="submit" aria-label="Search jobs"
+                      className="flex items-center justify-center w-8 h-8 rounded-lg bg-brand-cyan/10 text-brand-cyan hover:bg-brand-cyan hover:text-brand-navy transition-colors shrink-0">
                 <Search size={14} />
               </button>
             </form>
@@ -247,8 +190,8 @@ export default function Navbar() {
                     <span className="absolute inset-0 bg-gradient-to-r from-brand-teal to-brand-cyan opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                     <span className="relative">Register</span>
                   </Link>
-                  {/* <Link to="/recruiter" */}
-                   <Link to="/login"
+                   <Link to="/recruiter"
+                  
                         className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-300 hover:text-brand-cyan border border-white/10 rounded-full hover:border-brand-cyan/30 hover:bg-brand-cyan/5 transition-all">
                     <Briefcase size={14} /> Recruiters
                   </Link>
@@ -266,27 +209,22 @@ export default function Navbar() {
         {/* Mobile menu */}
         {mobileOpen && (
           <div className="md:hidden border-t border-white/5 py-4 space-y-1 animate-slideDown">
-            <form onSubmit={handleSearch} className="flex items-center bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 gap-2 mb-3 focus-within:border-brand-cyan/40 transition-colors">
-              <Search size={16} className="text-gray-500" />
-              <input type="text" value={searchVal} onChange={e => setSearchVal(e.target.value)}
-                     className="flex-1 bg-transparent text-sm text-gray-300 outline-none placeholder-gray-500" placeholder="Search jobs..." />
+            <form onSubmit={handleSearch} className="space-y-2 mb-3">
+              <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 focus-within:border-brand-cyan/40 transition-colors">
+                <Search size={16} className="text-gray-500 shrink-0" />
+                <input type="text" value={skills} onChange={e => setSkills(e.target.value)}
+                       className="flex-1 min-w-0 bg-transparent text-sm text-gray-300 outline-none placeholder-gray-500" placeholder="Skills, designations, companies" />
+              </div>
+              <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 focus-within:border-brand-cyan/40 transition-colors">
+                <MapPin size={16} className="text-gray-500 shrink-0" />
+                <input type="text" value={searchLoc} onChange={e => setSearchLoc(e.target.value)}
+                       className="flex-1 min-w-0 bg-transparent text-sm text-gray-300 outline-none placeholder-gray-500" placeholder="Location" />
+              </div>
+              <button type="submit"
+                      className="w-full flex items-center justify-center gap-2 py-2.5 bg-gradient-to-r from-brand-cyan to-brand-teal text-brand-navy font-bold text-sm rounded-xl hover:shadow-lg hover:shadow-brand-cyan/20 transition-all">
+                <Search size={15} /> Search Jobs
+              </button>
             </form>
-            {navItems.map(item => {
-              const Icon = item.icon
-              return (
-                <div key={item.label}>
-                  <p className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-gray-300">
-                    <Icon size={15} className="text-brand-cyan" /> {item.label}
-                  </p>
-                  {item.children.map(child => (
-                    <Link key={child.name} to={child.to}
-                          className="block px-6 py-2 text-sm text-gray-500 hover:text-brand-cyan hover:bg-white/5 rounded-lg transition-colors">
-                      {child.name}
-                    </Link>
-                  ))}
-                </div>
-              )
-            })}
             <div className="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-white/5">
               {isLoggedIn ? (
                 <>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, Navigate } from 'react-router-dom'
 import { Mail, Lock, User, Phone, Building2, Eye, EyeOff, UserPlus, ArrowRight, ArrowLeft, Briefcase, CheckCircle2 } from 'lucide-react'
 import { useRecruiter } from '../../context/RecruiterContext'
 
@@ -12,7 +12,7 @@ export default function RecruiterRegisterPage() {
   const [error, setError] = useState('')
   const [agreed, setAgreed] = useState(false)
 
-  if (isRecruiterLoggedIn) { navigate('/recruiter/dashboard', { replace: true }); return null }
+  if (isRecruiterLoggedIn) return <Navigate to="/recruiter/dashboard" replace />
 
   const update = (key, val) => setForm(prev => ({ ...prev, [key]: val }))
 
